@@ -5,13 +5,18 @@ from PIL import Image, ImageDraw, ImageFont
 
 import pandas as pd
 
+survey_url = "https://tally.so/r/WOW1WJ"
+data_file_name = "names.csv"
+
+output_data_folder_name = "Baza_Nazwisk"
+
 def import_csv(csv_file):
     df = pd.read_csv(csv_file)
     return df
 
 def create_table(data: pd.DataFrame):
     data['id'] = [f"ID_{i:06d}" for i in range(1, len(data) + 1)]
-    data.to_csv("data/Baza_Nazwisk.csv", index=False)
+    data.to_csv(f"data/{output_data_folder_name}.csv", index=False)
 
 def create_qrcode(data: pd.DataFrame, url: str, output_folder: str = "qrcodes"):
     output_path = Path(output_folder)
@@ -61,9 +66,9 @@ def create_qrcode(data: pd.DataFrame, url: str, output_folder: str = "qrcodes"):
         print(f"Created QR code for user: {user_id}")
 
 def main():
-    data = import_csv('data/names.csv')
+    data = import_csv(f'data/{data_file_name}')
     create_table(data)
-    create_qrcode(data, "https://tally.so/r/WOW1WJ")
+    create_qrcode(data, survey_url)
 
 
 if __name__ == '__main__':
