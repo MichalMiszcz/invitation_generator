@@ -1,3 +1,5 @@
+import os
+from os import mkdir
 from pathlib import Path
 import qrcode
 from qrcode.constants import ERROR_CORRECT_M
@@ -60,6 +62,9 @@ def create_qrcode(data: pd.DataFrame, url: str, output_folder: str = "qrcodes"):
         draw.text((text_x, text_y), user_id, fill="black", font=font)
 
         filename = f"qr_{user_id}.png"
+
+        if not os.path.exists(output_path):
+            mkdir(output_path)
 
         final_img.save(output_path / filename)
 
