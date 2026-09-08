@@ -1,6 +1,6 @@
 # Invitation Generator
 
-Invitation Generator is a tool for generating personalized RSVP QR codes for event invitations.
+Invitation Generator is a tool for generating personalized QR codes for event invitations.
 
 ## Overview
 Each guest receives a unique QR code tied to their specific guest ID. When scanned, it opens an individualized survey to collect responses directly from the attendee.
