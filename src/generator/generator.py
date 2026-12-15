@@ -7,25 +7,59 @@ from PIL import Image, ImageDraw, ImageFont
 
 import pandas as pd
 
-survey_url = "https://tally.so/r/WOW1WJ"
-data_file_name = "names.csv"
+import secrets
+import string
 
-output_data_folder_name = "Baza_Nazwisk"
+
+url_solo = "https://tally.so/r/GerbxQ"
+url_more = "https://tally.so/r/EqPMN2"
+
+data_file_name = "rozkład_gości.xlsx"
+
+output_data_folder_name = "rozklad_gosci_with_id"
+
+
+def generate_unique_id(existing_ids: set[str], length: int = 8) -> str:
+    alphabet = string.ascii_letters + string.digits
+    while True:
+        new_id = ''.join(secrets.choice(alphabet) for _ in range(length))
+        if new_id not in existing_ids:
+            existing_ids.add(new_id)
+            return new_id
+
 
 def import_csv(csv_file):
-    df = pd.read_csv(csv_file)
+    df = pd.read_excel(csv_file)
     return df
 
 def create_table(data: pd.DataFrame):
-    data['id'] = [f"ID_{i:06d}" for i in range(1, len(data) + 1)]
+    used_ids = set()
+    data['id'] = [generate_unique_id(used_ids) for i in range(1, len(data) + 1)]
     data.to_csv(f"data/{output_data_folder_name}.csv", index=False)
 
-def create_qrcode(data: pd.DataFrame, url: str, output_folder: str = "qrcodes"):
+def create_qrcode(data: pd.DataFrame, output_folder: str = "qrcodes"):
     output_path = Path(output_folder)
 
     for _, row in data.iterrows():
         user_id = row['id']
-        modified_url = url + f"?user_id={user_id}"
+
+        if row["Rodzina/Duo/Solo"] == 'Solo':
+            url = url_solo
+            modified_url = url + f"?gosc={user_id}"
+
+        else:
+            url = url_more
+            modified_url = url + f"?gosc={user_id}"
+
+            if row["Rodzina/Duo/Solo"] == 'Rodzina':
+                modified_url += "&t=g8sw3"
+            else:
+                modified_url += "&t=nono"
+
+        if row["Nocleg"] == 'Tak':
+            modified_url += "&n=s9qr"
+        else:
+            modified_url += "&n=nono"
 
         qr = qrcode.QRCode(
             version=None,
@@ -70,11 +104,11 @@ def create_qrcode(data: pd.DataFrame, url: str, output_folder: str = "qrcodes"):
 
         print(f"Created QR code for user: {user_id}")
 
-def main():
-    data = import_csv(f'data/{data_file_name}')
-    create_table(data)
-    create_qrcode(data, survey_url)
-
-
-if __name__ == '__main__':
-    main()
+# def main():
+#     data = import_csv(f'data/{data_file_name}')
+#     create_table(data)
+#     create_qrcode(data)
+#
+#
+# if __name__ == '__main__':
+#     main()
